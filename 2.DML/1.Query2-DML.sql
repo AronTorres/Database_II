@@ -455,27 +455,27 @@ from TURISMOPERU_JLLB.jllb.Proveedor_Alojamiento
 
 --Tabla vehiculo
 SELECT * from Transporte.Vehiculo
-SET IDENTITY_INSERT Transporte.Vehiculo ON; INSERT INTO Transporte.Vehiculo (idvehiculo,idproveedor,placa,marca,modelo,capacidad_pasajeros,anio_fabricacion,precio_km,precio_hora,precio_dia,estado_vehiculo,fecha_registro)
+SET IDENTITY_INSERT Transporte.Vehiculo ON; INSERT INTO Transporte.Vehiculo (idvehiculo,idproveedor,idtipotransporte,placa,marca,modelo,capacidad_pasajeros,anio_fabricacion,precio_km,precio_hora,precio_dia,estado_vehiculo,fecha_registro)
 select
-	id_vehiculo, id_proveedor as idproveedor,
-	--id_tipo_transporte,
-	placa,
-	marca,
-	modelo,
-	capacidad_pasajeros,
-	año_fabricacion,
-	precio_por_km,
-	precio_por_hora,
+	V.id_vehiculo, V.id_proveedor as idproveedor,
+	T.idtipotransporte,
+	V.placa,
+	V.marca,
+	V.modelo,
+	V.capacidad_pasajeros,
+	V.año_fabricacion,
+	V.precio_por_km,
+	V.precio_por_hora,
 	null as precio_dia,
 	CASE
-        WHEN estado = 'En_servicio' THEN 'En Servicio'
-        WHEN estado = 'En_mantenimiento' THEN 'En Mantenimiento'
-        WHEN estado = 'Fuera_servicio' THEN 'Fuera Servicio'
-        ELSE estado
+        WHEN V.estado = 'En_servicio' THEN 'En Servicio'
+        WHEN V.estado = 'En_mantenimiento' THEN 'En Mantenimiento'
+        WHEN V.estado = 'Fuera_servicio' THEN 'Fuera Servicio'
+        ELSE V.estado
     END AS estado_vehiculo,
 	GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.JLLB.Vehiculo V WHERE NOT EXISTS (SELECT 1 FROM Transporte.Vehiculo T WHERE T.idvehiculo=V.id_vehiculo); SET IDENTITY_INSERT Transporte.Vehiculo OFF;
-
+from TURISMOPERU_JLLB.JLLB.Vehiculo V INNER JOIN TURISMOPERU_JLLB.JLLB.Tipo_Transporte D ON V.id_tipo_transporte=D.id_tipo_transporte INNER JOIN Transporte.Tipo_Transporte T ON D.nombre=T.nombre
+WHERE NOT EXISTS (SELECT 1 FROM Transporte.Vehiculo X WHERE X.idvehiculo=V.id_vehiculo); SET IDENTITY_INSERT Transporte.Vehiculo OFF;
 --Tabla Paquete_Hospedaje
 SELECT * from Lugar.Paquete_Hospedaje
 INSERT INTO Lugar.Paquete_Hospedaje
