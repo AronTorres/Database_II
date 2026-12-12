@@ -8,57 +8,57 @@ GO
 --Insertar Datos Tabla TXZ.PAIS
 Select * from TXZ.pais
 select * from TURISMOPERU_JLLB.JLLB.pais
-IF NOT EXISTS (SELECT 1 FROM TXZ.PAIS) INSERT INTO TXZ.PAIS
-Select
-	nombrepais,
-	codigo_iso as codigoiso,
-	GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.JLLB.pais
+IF NOT EXISTS (SELECT 1 FROM TXZ.Pais) BEGIN SET IDENTITY_INSERT TXZ.Pais ON; INSERT INTO TXZ.Pais (idpais,nombrepais,codigoiso,fecha_registro)
+SELECT id_pais,
+    nombrepais,
+    codigo_iso as codigoiso,
+    GETDATE() as fecha_registro
+FROM TURISMOPERU_JLLB.JLLB.pais; SET IDENTITY_INSERT TXZ.Pais OFF; END
 --FROM TURISMO_JLLB.JLLB.pais
 
 -- Cargar Datos Tabla Nacionalidad
 Select * from TXZ.Nacionalidad
 select * from TURISMOPERU_JLLB.jllb.nacionalidad
 
-/*IF NOT EXISTS (SELECT 1 FROM TXZ.Nacionalidad) INSERT INTO TXZ.Nacionalidad
-select
-	nombrenacionalidad as nomnacionalidad,
-	id_pais as idpais,
-	GETDATE() AS Fecha_registro
-from TURISMOPERU_JLLB.jllb.nacionalidad*/
+IF NOT EXISTS (SELECT 1 FROM TXZ.Nacionalidad) BEGIN SET IDENTITY_INSERT TXZ.Nacionalidad ON; INSERT INTO TXZ.Nacionalidad (idnacionalidad,nomnacionalidad,idpais,fecha_registro)
+SELECT id_nacionalidad,
+    nombrenacionalidad,
+    id_pais,
+    GETDATE() AS fecha_registro
+FROM TURISMOPERU_JLLB.JLLB.Nacionalidad; SET IDENTITY_INSERT TXZ.Nacionalidad OFF; END
 
 -- Cargar Datos Tabla Region (Departamentos)
 select * from TXZ.Region
 Select * from TURISMOPERU_JLLB.jllb.region
-IF NOT EXISTS (SELECT 1 FROM TXZ.Region) INSERT INTO TXZ.Region
-Select
-	nombreregion as nomregion,
-	codigo_ubigeo as codigoubigeo,
-	id_pais as idpais,
-	GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.jllb.region
+IF NOT EXISTS (SELECT 1 FROM TXZ.Region) BEGIN SET IDENTITY_INSERT TXZ.Region ON; INSERT INTO TXZ.Region (idregion,nomregion,codigoubigeo,idpais,fecha_registro)
+SELECT id_region,
+    nombreregion as nomregion,
+    codigo_ubigeo as codigoubigeo,
+    id_pais as idpais,
+    GETDATE() as fecha_registro
+FROM TURISMOPERU_JLLB.JLLB.Region; SET IDENTITY_INSERT TXZ.Region OFF; END
 
 -- Cargar Datos Tabla Subregion (Provincias)
 select * from TXZ.Subregion
 Select * from TURISMOPERU_JLLB.jllb.subregion
-IF NOT EXISTS (SELECT 1 FROM TXZ.subRegion) INSERT INTO TXZ.subRegion
-Select
-	nombresubregion as nomregion,
-	codigo_ubigeo as codigo_ubigeo,
-	id_region as idregion,
-	GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.jllb.subregion
+IF NOT EXISTS (SELECT 1 FROM TXZ.Subregion) BEGIN SET IDENTITY_INSERT TXZ.Subregion ON; INSERT INTO TXZ.Subregion (idsubregion,nomsubregion,codigo_ubigeo,idregion,fecha_registro)
+SELECT id_subregion,
+    nombresubregion as nomsubregion,
+    codigo_ubigeo,
+    id_region as idregion,
+    GETDATE() as fecha_registro
+FROM TURISMOPERU_JLLB.JLLB.Subregion; SET IDENTITY_INSERT TXZ.Subregion OFF; END
 
 -- Cargar Datos Tabla Ciudad (distritos)
 select * from TXZ.ciudad
 Select * from TURISMOPERU_JLLB.jllb.ciudad
-IF NOT EXISTS (SELECT 1 FROM TXZ.ciudad) INSERT INTO TXZ.ciudad
-Select
-	nombreciudad as nomciudad,
-	codigo_ubigeo as codigo_ubigeo,
-	id_subregion as idsubregion,
-	GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.jllb.ciudad
+IF NOT EXISTS (SELECT 1 FROM TXZ.Ciudad) BEGIN SET IDENTITY_INSERT TXZ.Ciudad ON; INSERT INTO TXZ.Ciudad (idciudad,nomciudad,codigo_ubigeo,idsubregion,fecha_registro)
+SELECT id_ciudad,
+    nombreciudad as nomciudad,
+    codigo_ubigeo,
+    id_subregion as idsubregion,
+    GETDATE() as fecha_registro
+FROM TURISMOPERU_JLLB.JLLB.Ciudad; SET IDENTITY_INSERT TXZ.Ciudad OFF; END
 
 -- Cargar Datos Tabla Direccion (distritos)
 --DELETE TXZ.Direccion
@@ -72,27 +72,27 @@ from TURISMOPERU_JLLB.jllb.ciudad
 select * from TXZ.Direccion
 Select * from TURISMOPERU_JLLB.jllb.direccion
 
-IF NOT EXISTS (SELECT 1 FROM TXZ.direccion) INSERT INTO TXZ.direccion
+SET IDENTITY_INSERT TXZ.Direccion ON;
+INSERT INTO TXZ.Direccion (iddireccion,idciudad,tipo_calle,calle,numero,referencia,codigo_postal,latitud,longitud,altitud,fecha_registro)
 SELECT
-    id_ciudad,
+    D.id_direccion,
+    D.id_ciudad,
     -- Extraer tipo de vía
-    LEFT(calle, CHARINDEX(' ', calle + ' ') - 1) AS tipo_calle,
+    LEFT(D.calle, CHARINDEX(' ', D.calle + ' ') - 1),
     -- Extraer nombre de la calle
-    LTRIM(
-        SUBSTRING(
-		calle,
-		CHARINDEX(' ', calle + ' ') + 1,
-        LEN(calle)
-    )) AS calle,
-    numero,
-    referencia,
-    codigo_postal,
-    latitud,
-    longitud,
-    altitud,
-    GETDATE() as fecha_registro
-FROM TURISMOPERU_JLLB.jllb.DIRECCION
-where id_direccion != 66;
+    LTRIM(SUBSTRING(D.calle, CHARINDEX(' ', D.calle + ' ') + 1,
+        LEN(D.calle))),
+    D.numero,
+    D.referencia,
+    D.codigo_postal,
+    D.latitud,
+    D.longitud,
+    D.altitud,
+    GETDATE() AS fecha_registro
+FROM TURISMOPERU_JLLB.JLLB.Direccion D
+WHERE NOT EXISTS (SELECT 1 FROM TXZ.Direccion T WHERE T.iddireccion = D.id_direccion);
+SET IDENTITY_INSERT TXZ.Direccion OFF;
+
 
 --Tabla Cargo RRHH
 Select * from RRHH.Cargo
@@ -264,28 +264,28 @@ from turismoperu_jllb.jllb.paquete
 Select * from lugar.Paquete_Lugar
 Select * from turismoperu_jllb.jllb.paquete_lugar
 
-IF NOT EXISTS (SELECT 1 FROM lugar.Paquete_Lugar) INSERT INTO lugar.Paquete_Lugar
-Select
-	id_paquete,
-	id_lugarturistico,
-	orden_visita,
-	tiempo_visita_horas,
-	getdate() as fecha_registro
-from turismoperu_jllb.jllb.paquete_lugar
+INSERT INTO Lugar.Paquete_Lugar
+SELECT P.idpaquete, L.idlugarturistico, D.orden_visita,
+    D.tiempo_visita_horas, GETDATE()
+FROM TURISMOPERU_JLLB.JLLB.Paquete_Lugar D
+INNER JOIN TURISMOPERU_JLLB.JLLB.Paquete O ON D.id_paquete=O.id_paquete INNER JOIN Lugar.Paquete P ON O.nombre=P.nombre_paquete
+INNER JOIN TURISMOPERU_JLLB.JLLB.Lugar_turistico T ON D.id_lugarturistico=T.id_lugarturistico INNER JOIN Lugar.Lugar_turistico L ON T.nombre=L.nombre
+WHERE NOT EXISTS (SELECT 1 FROM Lugar.Paquete_Lugar X WHERE X.idpaquete=P.idpaquete AND X.idlugarturistico=L.idlugarturistico);
+
 
 --Tabla Direccion Lugar
 Select * from lugar.Direccion_LugarTuristico
 Select * from turismoperu_jllb.jllb.direccion_lugarturistico
 
-IF NOT EXISTS (SELECT 1 FROM lugar.Direccion_LugarTuristico) INSERT INTO lugar.Direccion_LugarTuristico
-Select
-	id_lugarturistico,
-	id_direccion,
-	tipo_direccion,
-	Punto_Referencia as referencia,
-	es_principal,
-	GETDATE () as fecha_registro
-from turismoperu_jllb.jllb.direccion_lugarturistico
+INSERT INTO Lugar.Direccion_LugarTuristico
+SELECT L.idlugarturistico, D.id_direccion,
+    D.tipo_direccion,
+    D.Punto_Referencia as referencia,
+    D.es_principal, GETDATE()
+FROM TURISMOPERU_JLLB.JLLB.Direccion_LugarTuristico D
+INNER JOIN TURISMOPERU_JLLB.JLLB.Lugar_turistico O ON D.id_lugarturistico=O.id_lugarturistico
+INNER JOIN Lugar.Lugar_turistico L ON O.nombre=L.nombre
+WHERE NOT EXISTS (SELECT 1 FROM Lugar.Direccion_LugarTuristico T WHERE T.idlugarturistico=L.idlugarturistico AND T.iddireccion=D.id_direccion);
 
 
 --Tabla RRHH Persona
@@ -295,29 +295,29 @@ Select * from turismoperu_jllb.jllb.persona
 --delete rrhh.Persona
 --dbcc checkident ("rrhh.Persona", reseed, 0)
 
-IF NOT EXISTS (SELECT 1 FROM rrhh.Persona) INSERT INTO rrhh.Persona
-SELECT
-    tipo_persona,
-    nombres,
-    apaterno,
-    amaterno,
-    razon_social,
-    nombre_comercial,
-    id_tipo_documento,
-    numero_documento,
+SET IDENTITY_INSERT RRHH.Persona ON;
+INSERT INTO RRHH.Persona (idpersona,tipo_persona,nombres,apaterno,amaterno,razon_social,nombre_comercial,idtipodocumento,numero_documento,telefono,email,idnacionalidad,estado,fecha_registro)
+SELECT P.id_persona,
+    P.tipo_persona,
+    P.nombres,
+    P.apaterno,
+    P.amaterno,
+    P.razon_social,
+    P.nombre_comercial,
+    P.id_tipo_documento,
+    P.numero_documento,
     CASE
-        WHEN telefono IS NOT NULL
-             AND LEN(LTRIM(RTRIM(telefono))) >= 9
-             AND telefono NOT LIKE '%[^0-9]%'
-        THEN '(+51)' + LTRIM(RTRIM(telefono))
+        WHEN P.telefono IS NOT NULL AND LEN(LTRIM(RTRIM(P.telefono))) BETWEEN 9 AND 15
+            AND P.telefono NOT LIKE '%[^0-9]%'
+        THEN '(+51)' + LTRIM(RTRIM(P.telefono))
         ELSE NULL
-    END AS telefono,
-    email,
-    id_nacionalidad,
-    estado,
-    fecha_registro AS fecha_registro
-FROM turismoperu_jllb.jllb.persona
-where id_persona < 103;
+    END,
+    P.email,
+    P.id_nacionalidad,
+    P.estado, P.fecha_registro
+FROM TURISMOPERU_JLLB.JLLB.Persona P
+WHERE NOT EXISTS (SELECT 1 FROM RRHH.Persona D WHERE D.idpersona=P.id_persona);
+SET IDENTITY_INSERT RRHH.Persona OFF;
 
 IF NOT EXISTS (SELECT 1 FROM compras.proveedor) INSERT INTO compras.proveedor (
     idpersona,
@@ -374,29 +374,29 @@ FROM TURISMO_JLLB.rrhh.persona*/
 
 --Tabla Proveedor
 SELECT * FROM Compras.Proveedor
-/*insert into compras.Proveedor
-select
-	idpersona,
-	cod_proveedor,
-	fecha_inicio_relacion,
-	fecha_fin_relacion,
-	sitio_web,
-	requiere_contrato,
-	estado_proveedor,observaciones,idcat_proveedor,
-	getdate() as fecha_Registro
-from TURISMO_JLLB.Compras.Proveedor*/
+-- Cargar proveedores faltantes
+CREATE TABLE #Proveedor (idpersona int, idcategoria int, contacto nvarchar(500), calificacion decimal(10,2));
+INSERT INTO #Proveedor SELECT * FROM TURISMOPERU_JLLB.JLLB.Proveedor;
+INSERT INTO Compras.Proveedor (idpersona,idcat_proveedor,fecha_inicio_relacion,fecha_registro)
+SELECT D.idpersona,
+    D.idcategoria,
+    CAST(P.fecha_registro AS date), P.fecha_registro
+FROM #Proveedor D INNER JOIN RRHH.Persona P ON D.idpersona=P.idpersona
+WHERE NOT EXISTS (SELECT 1 FROM Compras.Proveedor T WHERE T.idpersona=D.idpersona);
+DROP TABLE #Proveedor;
+
 
 --Tabla Direccion_Proveedor
-IF NOT EXISTS (SELECT 1 FROM Compras.Direccion_Proveedor WHERE idpersona=87 AND iddireccion=64) INSERT INTO Compras.Direccion_Proveedor
-values (87,64, 'Fiscal',0,'Activo',getdate())
-
---> 'Fiscal', 'Envio', 'Fisica', 'Atencion', 'Pago',
--->'Sucursal', 'Almacen', 'Operativa'
-
-SELECT * FROM Compras.Direccion_Proveedor
-/*insert into compras.Direccion_Proveedor
-select *
-from TURISMO_JLLB.Compras.Direccion_Proveedor*/
+SELECT * FROM Compras.Direccion_Proveedor;
+INSERT INTO Compras.Direccion_Proveedor
+    (idpersona,iddireccion,tipo_direccion,es_principal,estado_direccion,fecha_registro)
+SELECT D.id_persona, D.id_direccion,
+    CASE WHEN D.tipo_direccion='Correspondencia' THEN 'Envio' ELSE D.tipo_direccion END,
+    D.es_principal, 'Activo', GETDATE()
+FROM TURISMOPERU_JLLB.JLLB.Direccion_Proveedor D
+WHERE NOT EXISTS (SELECT 1 FROM Compras.Direccion_Proveedor P WHERE P.idpersona=D.id_persona AND P.iddireccion=D.id_direccion);
+-- 'Fiscal', 'Envio', 'Fisica', 'Atencion', 'Pago',
+-- 'Sucursal', 'Almacen', 'Operativa'
 
 -- Tabla Hospedaje Alojamiento
 SELECT * from Hospedaje.Alojamiento
@@ -432,32 +432,32 @@ from TURISMO_JLLB.direccion_alojamiento
 --delete hospedaje.habitacion
 --dbcc checkident ("hospedaje.habitacion",reseed, 0)
 SELECT * from Hospedaje.Habitacion
-IF NOT EXISTS (SELECT 1 FROM Hospedaje.Habitacion) BEGIN SET IDENTITY_INSERT Hospedaje.Habitacion ON; INSERT INTO Hospedaje.Habitacion (idhabitacion,idpersona,idalojamiento,numero_habitacion,idtipohabitacion,precio_noche,estado,descripcion,fecha_registro)
-select
-	id_habitacion, id_persona + 1 as idpersona,
-	id_alojamiento, numero_habitacion,
-	id_tipo_habitacion,
-	precio_noche,
-	estado,
-	descripcion,
-	getdate() as fecha_Registro
-from TURISMOPERU_JLLB.jllb.habitacion
-where estado <> 'Fuera_Servicio'; SET IDENTITY_INSERT Hospedaje.Habitacion OFF; END
+SET IDENTITY_INSERT Hospedaje.Habitacion ON; INSERT INTO Hospedaje.Habitacion (idhabitacion,idpersona,idalojamiento,numero_habitacion,idtipohabitacion,precio_noche,estado,descripcion,fecha_registro)
+SELECT
+    H.id_habitacion, H.id_persona,
+    H.id_alojamiento, H.numero_habitacion,
+    H.id_tipo_habitacion,
+    H.precio_noche,
+    REPLACE(H.estado,'_',' '),
+    H.descripcion,
+    GETDATE()
+FROM TURISMOPERU_JLLB.JLLB.Habitacion H
+WHERE NOT EXISTS (SELECT 1 FROM Hospedaje.Habitacion T WHERE T.idhabitacion=H.id_habitacion); SET IDENTITY_INSERT Hospedaje.Habitacion OFF;
 
 --Tabla Proveedor Alojamiento
 SELECT * from Hospedaje.Proveedor_Alojamiento
 IF NOT EXISTS (SELECT 1 FROM Hospedaje.Proveedor_Alojamiento) INSERT INTO Hospedaje.Proveedor_Alojamiento
 select
-	id_persona + 1 as idpersona,
+	id_persona as idpersona,
 	id_alojamiento,
 	GETDATE() as fecha_registro
 from TURISMOPERU_JLLB.jllb.Proveedor_Alojamiento
 
 --Tabla vehiculo
 SELECT * from Transporte.Vehiculo
-IF NOT EXISTS (SELECT 1 FROM Transporte.Vehiculo) BEGIN SET IDENTITY_INSERT Transporte.Vehiculo ON; INSERT INTO Transporte.Vehiculo (idvehiculo,idproveedor,placa,marca,modelo,capacidad_pasajeros,anio_fabricacion,precio_km,precio_hora,precio_dia,estado_vehiculo,fecha_registro)
+SET IDENTITY_INSERT Transporte.Vehiculo ON; INSERT INTO Transporte.Vehiculo (idvehiculo,idproveedor,placa,marca,modelo,capacidad_pasajeros,anio_fabricacion,precio_km,precio_hora,precio_dia,estado_vehiculo,fecha_registro)
 select
-	id_vehiculo, id_proveedor + 1 as idproveedor,
+	id_vehiculo, id_proveedor as idproveedor,
 	--id_tipo_transporte,
 	placa,
 	marca,
@@ -474,15 +474,15 @@ select
         ELSE estado
     END AS estado_vehiculo,
 	GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.jllb.vehiculo; SET IDENTITY_INSERT Transporte.Vehiculo OFF; END
+from TURISMOPERU_JLLB.JLLB.Vehiculo V WHERE NOT EXISTS (SELECT 1 FROM Transporte.Vehiculo T WHERE T.idvehiculo=V.id_vehiculo); SET IDENTITY_INSERT Transporte.Vehiculo OFF;
 
 --Tabla Paquete_Hospedaje
 SELECT * from Lugar.Paquete_Hospedaje
-IF NOT EXISTS (SELECT 1 FROM Lugar.Paquete_Hospedaje) INSERT INTO Lugar.Paquete_Hospedaje
-select
-	id_paquete, id_proveedor + 1 as idproveedor, noches, precio_noche,
-	GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.jllb.Paquete_Hospedaje
+INSERT INTO Lugar.Paquete_Hospedaje
+SELECT P.idpaquete, D.id_proveedor, D.noches, D.precio_noche, GETDATE()
+FROM TURISMOPERU_JLLB.JLLB.Paquete_Hospedaje D
+INNER JOIN TURISMOPERU_JLLB.JLLB.Paquete O ON D.id_paquete=O.id_paquete INNER JOIN Lugar.Paquete P ON O.nombre=P.nombre_paquete
+WHERE NOT EXISTS (SELECT 1 FROM Lugar.Paquete_Hospedaje T WHERE T.idpaquete=P.idpaquete AND T.idproveedor=D.id_proveedor);
 
 --Tabla EMPLEADO
 SELECT * from rrhh.Empleado
@@ -515,18 +515,18 @@ VALUES
 (20, 13, 'EMP-020', '2022-05-10', NULL, 'Indeterminado', 'Activo', 'Completa', 'General', NULL, NULL, NULL, NULL, GETDATE()),
 (21, 8, 'EMP-021', '2019-09-15', NULL, 'Indeterminado', 'Activo', 'Completa', 'General', NULL, NULL, NULL, NULL, GETDATE()),
 (22, 15, 'EMP-022', '2021-11-20', NULL, 'Indeterminado', 'Activo', 'Completa', 'General', NULL, NULL, NULL, NULL, GETDATE());
-
-
-/*INSERT INTO RRHH.empleado
-select
-	*
-from TURISMO_JLLB.RRHH.empleado*/
-
+CREATE TABLE #Empleado (idpersona int, idcargo int, fecha_ingreso date, salario decimal(10,2));
+INSERT INTO #Empleado SELECT * FROM TURISMOPERU_JLLB.JLLB.Empleado;
+INSERT INTO RRHH.Empleado (idpersona,idcargo,fecha_ingreso,fecha_registro)
+SELECT D.idpersona, D.idcargo, D.fecha_ingreso, P.fecha_registro
+FROM #Empleado D INNER JOIN RRHH.Persona P ON P.idpersona=D.idpersona
+WHERE NOT EXISTS (SELECT 1 FROM RRHH.Empleado T WHERE T.idpersona=D.idpersona);
+DROP TABLE #Empleado;
 --Tabla Direccion_Empleado
 SELECT * from rrhh.Direccion_Empleado
 IF NOT EXISTS (SELECT 1 FROM rrhh.Direccion_Empleado) INSERT INTO rrhh.Direccion_Empleado
 select
-	id_persona + 1 as idpersona,
+	id_persona as idpersona,
 	id_direccion,
 	CASE
         WHEN tipo_direccion = 'Entrega' THEN 'Casa'
@@ -605,83 +605,83 @@ VALUES
 (77, '1978-01-28', 'No especificado', NULL, NULL, NULL, NULL, 0, 'Bronce', GETDATE()),
 (78, '1997-05-20', 'No especificado', NULL, NULL, NULL, NULL, 0, 'Bronce', GETDATE());
 
-/*
-INSERT INTO Ventas.Cliente
-select
-	*
-from TURISMO_JLLB.Ventas.Cliente
-*/
+INSERT INTO Ventas.Cliente (idpersona,fecha_nacimiento,fecha_registro)
+SELECT C.id_persona, C.fecha_nacimiento, P.fecha_registro
+FROM TURISMOPERU_JLLB.JLLB.Cliente C
+INNER JOIN RRHH.Persona P ON C.id_persona=P.idpersona
+WHERE NOT EXISTS (SELECT 1 FROM Ventas.Cliente V WHERE V.idpersona=C.id_persona);
+
 
 --Tabla direccion cliente
 SELECT * from ventas.Direccion_Cliente
-IF NOT EXISTS (SELECT 1 FROM ventas.Direccion_Cliente) INSERT INTO ventas.Direccion_Cliente
-select
-id_persona + 1 as idpersona, id_direccion, tipo_direccion, es_principal,
-'Activo' as estado_direccion,
-GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.jllb.direccion_cliente
-where id_persona <> 104
+INSERT INTO Ventas.Direccion_Cliente
+SELECT D.id_persona, D.id_direccion, D.tipo_direccion, D.es_principal,
+    'Activo' as estado_direccion,
+    GETDATE() as fecha_registro
+FROM TURISMOPERU_JLLB.JLLB.Direccion_Cliente D
+WHERE NOT EXISTS (SELECT 1 FROM Ventas.Direccion_Cliente T WHERE T.idpersona=D.id_persona AND T.iddireccion=D.id_direccion);
+
 
 --Tabla reserva
 --delete ventas.Reserva
 --dbcc checkident ("ventas.Reserva",reseed, 0)
 
 SELECT * from ventas.Reserva
-IF NOT EXISTS (SELECT 1 FROM Ventas.Reserva) BEGIN SET IDENTITY_INSERT Ventas.Reserva ON; INSERT INTO Ventas.Reserva (idreserva,codigo_reserva,idcliente,idpaquete,idempleado,idalojamiento,idhabitacion,fecha_reserva,fecha_inicio,fecha_termino,numero_persona,precio_total,idestadoreserva,observaciones,fecha_registro)
-select
-	id_reserva, codigo_reserva,
-	id_cliente + 1 as idcliente,
-	id_paquete,
-	id_empleado + 1 as idempleado,
-	id_alojamiento,
-	id_habitacion,
-	fecha_reserva,
-	fecha_inicio,
-	fecha_fin,
-	numero_personas,
-	precio_total,
-	id_estado_reserva,
-	observaciones,
-	GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.jllb.reserva
-where id_habitacion<40; SET IDENTITY_INSERT Ventas.Reserva OFF; END
+SET IDENTITY_INSERT Ventas.Reserva ON; INSERT INTO Ventas.Reserva (idreserva,codigo_reserva,idcliente,idpaquete,idempleado,idalojamiento,idhabitacion,fecha_reserva,fecha_inicio,fecha_termino,numero_persona,precio_total,idestadoreserva,observaciones,fecha_registro)
+SELECT R.id_reserva, R.codigo_reserva,
+    R.id_cliente,
+    P.idpaquete,
+    R.id_empleado,
+    R.id_alojamiento,
+    R.id_habitacion,
+    R.fecha_reserva,
+    R.fecha_inicio,
+    R.fecha_fin,
+    R.numero_personas,
+    R.precio_total,
+    R.id_estado_reserva,
+    R.observaciones, GETDATE()
+FROM TURISMOPERU_JLLB.JLLB.Reserva R
+INNER JOIN TURISMOPERU_JLLB.JLLB.Paquete O ON R.id_paquete=O.id_paquete INNER JOIN Lugar.Paquete P ON O.nombre=P.nombre_paquete
+WHERE NOT EXISTS (SELECT 1 FROM Ventas.Reserva V WHERE V.idreserva=R.id_reserva);
+SET IDENTITY_INSERT Ventas.Reserva OFF;
 
 --Tabla Pago
 --delete ventas.pago
 --dbcc checkident ("ventas.pago",reseed, 0)
 SELECT * from ventas.Pago
-IF NOT EXISTS (SELECT 1 FROM Ventas.Pago) INSERT INTO Ventas.Pago
-select
-	id_reserva,
-	id_medio_pago,
-	monto,
-	fecha_pago,
-	numero_operacion,
-	comprobante,
-	estado,
-	GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.jllb.pago
-where id_reserva <99 AND id_reserva IN (SELECT idreserva FROM Ventas.Reserva)
-order by fecha_pago asc
+INSERT INTO Ventas.Pago
+SELECT
+    V.idreserva,
+    P.id_medio_pago,
+    P.monto,
+    P.fecha_pago,
+    P.numero_operacion,
+    P.comprobante,
+    P.estado,
+    GETDATE()
+FROM TURISMOPERU_JLLB.JLLB.Pago P
+INNER JOIN TURISMOPERU_JLLB.JLLB.Reserva R ON P.id_reserva=R.id_reserva INNER JOIN Ventas.Reserva V ON R.codigo_reserva=V.codigo_reserva
+WHERE NOT EXISTS (SELECT 1 FROM Ventas.Pago T WHERE T.num_operacion=P.numero_operacion);
 
 
 --Tabla Reserva_Transporte
 SELECT * from Transporte.Reserva_Transporte
-IF NOT EXISTS (SELECT 1 FROM Transporte.Reserva_Transporte) INSERT INTO Transporte.Reserva_Transporte
-select
-id_reserva, id_vehiculo, fecha_servicio, hora_inicio, hora_fin, punto_recojo, punto_destino, precio, GETDATE() as fecha_registro
-from TURISMOPERU_JLLB.jllb.Reserva_Transporte
-where id_vehiculo not in (2,3) AND id_reserva IN (SELECT idreserva FROM Ventas.Reserva) AND id_vehiculo IN (SELECT idvehiculo FROM Transporte.Vehiculo)
+INSERT INTO Transporte.Reserva_Transporte
+SELECT T.id_reserva, T.id_vehiculo, T.fecha_servicio, T.hora_inicio, T.hora_fin, T.punto_recojo, T.punto_destino, T.precio, GETDATE()
+FROM TURISMOPERU_JLLB.JLLB.Reserva_Transporte T
+WHERE NOT EXISTS (SELECT 1 FROM Transporte.Reserva_Transporte D WHERE D.idreserva=T.id_reserva AND D.idvehiculo=T.id_vehiculo AND D.fecha_servicio=T.fecha_servicio);
+
 
 --Tabla Reserva Habitacion
 SELECT * from Hospedaje.Reserva_Habitacion
-IF NOT EXISTS (SELECT 1 FROM Hospedaje.Reserva_Habitacion) INSERT INTO Hospedaje.Reserva_Habitacion
-select
-	id_reserva,
-	id_habitacion,
-	fecha_checkin,
-	fecha_checkout,
-	precio_noche,
-	getdate() as fecha_registro
-from TURISMOPERU_JLLB.jllb.reserva_habitacion
-where id_habitacion <40 and id_reserva <99 AND id_reserva IN (SELECT idreserva FROM Ventas.Reserva) AND id_habitacion IN (SELECT idhabitacion FROM Hospedaje.Habitacion)
+INSERT INTO Hospedaje.Reserva_Habitacion
+SELECT
+    R.id_reserva,
+    R.id_habitacion,
+    R.fecha_checkin,
+    R.fecha_checkout,
+    R.precio_noche,
+    GETDATE() as fecha_registro
+FROM TURISMOPERU_JLLB.JLLB.Reserva_Habitacion R
+WHERE NOT EXISTS (SELECT 1 FROM Hospedaje.Reserva_Habitacion H WHERE H.idreserva=R.id_reserva AND H.idhabitacion=R.id_habitacion);
